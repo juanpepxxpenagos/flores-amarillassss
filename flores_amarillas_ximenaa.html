@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Flores Amarillas</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #fdf6e3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+    }
+
+    h1 {
+      margin-top: 40px;
+      font-size: 28px;
+      color: #FFD700;
+      white-space: nowrap;
+      border-right: 3px solid #FFD700;
+      overflow: hidden;
+      width: 0;
+      animation: typing 5s steps(50, end) forwards, blink 0.7s infinite;
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    canvas {
+      border: 2px solid #ccc;
+      margin-top: 20px;
+      background: #dfffd6;
+      cursor: pointer;
+    }
+
+    .controls {
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #FFD700;
+      color: #333;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 0 5px;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      background: #ffea70;
+    }
+  </style>
+</head>
+<body>
+  <h1> Siempre te mereceras todas las flores amarillas y todas las flores en el mundo</h1>
+  <canvas id="garden" width="800" height="500"></canvas>
+  <div class="controls">
+    <button onclick="plantFlower()">Plantar Flor 🌻</button>
+    <button onclick="clearGarden()">Limpiar 🌱</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("garden");
+    const ctx = canvas.getContext("2d");
+    let flowers = [];
+
+    function drawFlower(x, y, size, petals, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      for (let i = 0; i < petals; i++) {
+        ctx.rotate((2 * Math.PI) / petals);
+        ctx.beginPath();
+        ctx.ellipse(size, 0, size, size / 2, 0, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, size / 2, 0, 2 * Math.PI);
+      ctx.fillStyle = "brown";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function plantFlower() {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height;
+      const size = 20 + Math.random() * 20;
+      flowers.push({ x, y, size, petals: 6, color: "#FFD700" });
+      render();
+    }
+
+    function clearGarden() {
+      flowers = [];
+      render();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flowers.forEach(f => {
+        drawFlower(f.x, f.y, f.size, f.petals, f.color);
+      });
+    }
+
+    canvas.addEventListener("click", e => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      for (let f of flowers) {
+        const dx = x - f.x;
+        const dy = y - f.y;
+        if (Math.sqrt(dx * dx + dy * dy) < f.size) {
+          for (let i = 0; i < 3; i++) {
+            flowers.push({
+              x: f.x + Math.random() * 60 - 30,
+              y: f.y + Math.random() * 60 - 30,
+              size: 15 + Math.random() * 15,
+              petals: 6,
+              color: "#FFD700"
+            });
+          }
+          render();
+          break;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
